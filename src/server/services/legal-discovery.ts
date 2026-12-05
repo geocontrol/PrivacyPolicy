@@ -1,5 +1,6 @@
 import Anthropic from '@anthropic-ai/sdk'
 import axios from 'axios'
+import { assertSafeUrl, safeRequestOptions } from './url-guard.js'
 import * as cheerio from 'cheerio'
 import { createHash } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -551,7 +552,8 @@ async function parseSitemapUrls(
 
   for (const url of urls) {
     try {
-      const response = await axios.get<string>(url, { headers: HTTP_HEADERS, timeout: 8000 })
+      assertSafeUrl(url)
+      const response = await axios.get<string>(url, { headers: HTTP_HEADERS, ...safeRequestOptions, timeout: 8000 })
       const xml = response.data
       if (!firstSitemapUrl) {
         firstSitemapUrl = url
@@ -615,8 +617,10 @@ function buildAbsoluteUrl(baseUrl: string, candidatePath: string): string | null
 
 async function quickHeadExists(url: string): Promise<boolean> {
   try {
+    assertSafeUrl(url)
     const res = await axios.head(url, {
       headers: HTTP_HEADERS,
+      ...safeRequestOptions,
       timeout: 8000,
       maxRedirects: 5,
       validateStatus: () => true,
@@ -628,8 +632,10 @@ async function quickHeadExists(url: string): Promise<boolean> {
 }
 
 async function fetchHtml(url: string): Promise<string> {
+  assertSafeUrl(url)
   const response = await axios.get<string>(url, {
     headers: HTTP_HEADERS,
+    ...safeRequestOptions,
     timeout: 15000,
     maxRedirects: 5,
     responseType: 'text',

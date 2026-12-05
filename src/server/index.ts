@@ -24,7 +24,9 @@ import { analysesRouter } from './routes/analyses.js'
 import { extensionRouter } from './routes/extension.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const PORT = process.env.PORT ?? 3000
+const PORT = Number(process.env.PORT ?? 3000)
+// Local-only by default. Set HOST=0.0.0.0 to listen on all interfaces (e.g. inside Docker).
+const HOST = process.env.HOST || '127.0.0.1'
 
 const app = express()
 app.use(express.json())
@@ -47,6 +49,6 @@ app.get('/health', (_req, res) => {
   res.json({ status: 'ok' })
 })
 
-app.listen(PORT, () => {
-  console.log(`Privacy Policy Dashboard running at http://localhost:${PORT}`)
+app.listen(PORT, HOST, () => {
+  console.log(`Privacy Policy Dashboard running at http://${HOST}:${PORT}`)
 })

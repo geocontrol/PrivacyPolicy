@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { assertSafeUrl, safeRequestOptions } from './url-guard.js'
 import * as cheerio from 'cheerio'
 import type { AnyNode } from 'domhandler'
 import { createHash } from 'node:crypto'
@@ -145,8 +146,10 @@ function normaliseBaseUrl(url: string): string {
 
 async function fetchHtml(url: string): Promise<string> {
   try {
+    assertSafeUrl(url)
     const response = await axios.get<string>(url, {
       headers: HTTP_HEADERS,
+      ...safeRequestOptions,
       timeout: 15_000,
       maxRedirects: 5,
       responseType: 'text',
@@ -211,8 +214,10 @@ async function tryCommonPaths(baseUrl: string): Promise<string | null> {
   for (const p of COMMON_POLICY_PATHS) {
     const url = `${baseUrl}${p}`
     try {
+      assertSafeUrl(url)
       const response = await axios.head(url, {
         headers: HTTP_HEADERS,
+        ...safeRequestOptions,
         timeout: 8_000,
         maxRedirects: 3,
       })

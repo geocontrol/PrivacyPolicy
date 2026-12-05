@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { assertSafeUrl, safeRequestOptions } from './url-guard.js'
 import * as cheerio from 'cheerio'
 import { createHash } from 'node:crypto'
 import { mkdir, writeFile } from 'node:fs/promises'
@@ -99,8 +100,10 @@ export async function collectSelectedSitemapPages(input: {
 }
 
 async function fetchHtml(url: string): Promise<string> {
+  assertSafeUrl(url)
   const response = await axios.get<string>(url, {
     headers: HTTP_HEADERS,
+    ...safeRequestOptions,
     timeout: 15000,
     maxRedirects: 5,
     responseType: 'text',

@@ -51,7 +51,7 @@ cp .env.example .env
 npm run dev
 ```
 
-The server starts at `http://localhost:3000`.
+The server starts at `http://127.0.0.1:3000` and listens on loopback only. Set `HOST=0.0.0.0` to expose it on your network (it has no authentication, so think before you do).
 
 In a second terminal, start the frontend dev server:
 
@@ -74,7 +74,7 @@ Then open `http://localhost:5173` in your browser.
 docker compose up --build
 ```
 
-App URL: `http://localhost:3000`
+App URL: `http://localhost:3000` (published on host loopback only; edit the `ports` mapping in `docker-compose.yml` to change this).
 
 ### Stop
 
