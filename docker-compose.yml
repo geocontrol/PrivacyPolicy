@@ -4,13 +4,15 @@ services:
       context: .
       dockerfile: Dockerfile
     ports:
-      - "3000:3000"
+      - "127.0.0.1:3000:3000"
     env_file:
       - path: .env
         required: false
     environment:
       NODE_ENV: production
       PORT: "3000"
+      # Listen on all interfaces inside the container; the port is published on host loopback only.
+      HOST: "0.0.0.0"
     volumes:
       - ./data:/app/data
     restart: unless-stopped
